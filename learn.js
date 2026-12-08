@@ -169,7 +169,7 @@ function exitDemo(quiet) {
   Sim.setReadOnly(false); Sim.setHighlight([]); $('#demoBar').classList.remove('show'); $('#canvasPane').classList.remove('demoing');
   const saved = store.get(wsKey(cur.id), null);
   Sim.setState(saved || cur.start || { parts: [], wires: [] }, { reason: 'load' }); if (!saved) Sim.fit();
-  if (!quiet) Sim.toast('Your turn: build it yourself. Use the toolbar to add parts.');
+  if (!quiet) Sim.toast(cur.workbench === 'cables' ? 'Your turn: use the tools and buttons on the bench.' : cur.workbench === 'building' ? 'Your turn: pick a conductor and wire the terminals.' : 'Your turn: build it yourself. Use the toolbar to add parts.');
 }
 $('#demoPrev').onclick = () => { if (demo) { demo.playing = false; stepTo(demo.i - 1); } };
 $('#demoNext').onclick = () => { if (!demo) return; const last = demo.i === demo.part.demo.length - 1; demo.playing = false; stepTo(last ? 0 : demo.i + 1); };

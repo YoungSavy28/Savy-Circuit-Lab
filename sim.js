@@ -332,10 +332,14 @@ function render() {
   L.wires.innerHTML = S.wires.map(w => {
     const pts = route(S.parts, w.a, w.b); if (!pts) return '';
     const d = pathD(pts), isNew = S.animate && !seen.has(w.id); now.add(w.id);
-    return '<g data-wire="' + w.id + '"><path class="wire ' + wireClass(w) + (isNew ? ' draw' : '') + '" id="w-' + w.id + '" pathLength="1" d="' + d + '"/><path class="whit" d="' + d + '"/></g>';
+    // Building wiring: draw each conductor as insulation edge + colour + gloss so it reads as real wire.
+    const real = S.building ? '<path class="wire wire-ins ' + wireClass(w) + (isNew ? ' draw' : '') + '" pathLength="1" d="' + d + '"/>' : '';
+    const gloss = S.building ? '<path class="wire wire-sheen ' + wireClass(w) + (isNew ? ' draw' : '') + '" pathLength="1" d="' + d + '"/>' : '';
+    return '<g data-wire="' + w.id + '">' + real + '<path class="wire ' + wireClass(w) + (isNew ? ' draw' : '') + '" id="w-' + w.id + '" pathLength="1" d="' + d + '"/>' + gloss + '<path class="whit" d="' + d + '"/></g>';
   }).join('');
   S.wires.forEach(w => now.add(w.id)); S.seen = now;
   L.flow.innerHTML = S.wires.map(w => { const pts = route(S.parts, w.a, w.b); return pts ? '<path class="flow" id="f-' + w.id + '" d="' + pathD(pts) + '"/>' : ''; }).join('');
+  L.under.innerHTML = S.parts.filter(BoxWiring.isPart).map(p => '<g class="underlay" transform="translate(' + p.x + ',' + p.y + ') rotate(' + (p.rot || 0) * 90 + ')">' + BoxWiring.underlay(p) + '</g>').join('');
   L.parts.innerHTML = S.parts.map(p => partMarkup(p, !S.readOnly || true)).join('');
   let t = '';
   S.parts.forEach(p => TERMS[p.type].forEach((_, k) => {
@@ -578,7 +582,7 @@ function move(e) {
   if (Math.hypot(e.clientX - d.sx, e.clientY - d.sy) > 5) d.moved = true;
   if(d.kind==='cabletool'){
     const p=byId(S.parts,d.id),[x,y]=toWorld(e);d.x=x-p.x;d.y=y-p.y;d.trail.push([d.x,d.y]);
-    L.over.innerHTML='<circle class="cl-drag-ghost" cx="'+x+'" cy="'+y+'" r="20"/><text class="cl-tool-label" x="'+x+'" y="'+(y-28)+'">'+d.tool+'</text>';
+    L.over.innerHTML=(CableLab.ghost?CableLab.ghost(d.tool,x,y):'')+'<circle class="cl-drag-ghost" cx="'+x+'" cy="'+y+'" r="20"/>';
   }
   else if (d.kind === 'wire') { const [x, y] = toWorld(e); d.x = x; d.y = y; d.snap = d.moved ? nearestTerm(x, y, d.from) : null; drawPreview(); }
   else if (d.kind === 'move' && d.moved) {
@@ -631,10 +635,10 @@ function init(el, opts) {
   svg = el; cb = opts || {}; insp = document.querySelector(cb.inspector || '#inspector'); banner = document.querySelector(cb.banner || '#banner');
   toastEl = document.querySelector(cb.toast || '#toast'); hint = document.querySelector(cb.hint || '#emptyHint');
   svg.innerHTML = '<defs><radialGradient id="glowGrad"><stop offset="0" stop-color="#ffe9a8" stop-opacity=".95"/><stop offset=".35" stop-color="#ffb23e" stop-opacity=".55"/><stop offset="1" stop-color="#ff6a3d" stop-opacity="0"/></radialGradient>' +
-    '<pattern id="gridDots" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="rgba(255,255,255,.10)"/></pattern></defs>' +
+    '<pattern id="gridDots" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="rgba(255,255,255,.10)"/></pattern>' + (BoxWiring.svgDefs || '') + (CableLab.svgDefs || '') + '</defs>' +
     '<rect x="-6000" y="-6000" width="12000" height="12000" fill="url(#gridDots)"/>' +
-    '<g id="Lw"></g><g id="Lf"></g><g id="Lp"></g><g id="Ln"></g><g id="Lt"></g><g id="Lo"></g>';
-  L = { wires: svg.querySelector('#Lw'), flow: svg.querySelector('#Lf'), parts: svg.querySelector('#Lp'), nums: svg.querySelector('#Ln'), terms: svg.querySelector('#Lt'), over: svg.querySelector('#Lo') };
+    '<g id="Lu"></g><g id="Lw"></g><g id="Lf"></g><g id="Lp"></g><g id="Ln"></g><g id="Lt"></g><g id="Lo"></g>';
+  L = { under: svg.querySelector('#Lu'), wires: svg.querySelector('#Lw'), flow: svg.querySelector('#Lf'), parts: svg.querySelector('#Lp'), nums: svg.querySelector('#Ln'), terms: svg.querySelector('#Lt'), over: svg.querySelector('#Lo') };
   svg.addEventListener('dragstart', e => e.preventDefault()); svg.addEventListener('selectstart', e => e.preventDefault()); svg.addEventListener('pointerdown', down); svg.addEventListener('pointermove', move); svg.addEventListener('pointerup', up); svg.addEventListener('pointercancel', up);
   svg.addEventListener('wheel', e => { e.preventDefault(); zoom(e.deltaY > 0 ? 1.1 : 0.9, e.clientX, e.clientY); }, { passive: false });
   insp.addEventListener('click', e => {

@@ -26,7 +26,10 @@ const MODE_TIP = {
   C: 'Only on a DEAD circuit. Shows OL for open, and a number plus a beep indicator for a path under about 30 Ω.'
 };
 Object.entries(BoxWiring.defs).forEach(([type,d]) => { TERMS[type] = d.terms; BOX[type] = d.box; HIT[type] = [d.box[0]+10,d.box[1]+10,d.box[2]-20,d.box[3]-20]; });
-const wireClass = w => ['h','n','g','sh'].includes(w.c) ? w.c : w.c === 'k' ? 'k' : 'r';
+const wireClass = w => {
+  if (w.c === 'p') { const m = S.parts.find(p => p.type === 'housemeter' && (w.a === p.id + ':1' || w.b === p.id + ':1')); return m ? 'p pk' : 'p'; }
+  return ['h','n','g','sh'].includes(w.c) ? w.c : w.c === 'k' ? 'k' : 'r';
+};
 const NAMES = { battery: 'Battery', bulb: 'Light bulb', 'switch': 'Switch', junction: 'Junction', dmm: 'Multimeter', megger: 'Megohmmeter (megger)', cable: 'Cable under test', prover: 'Proving unit', clamp: 'Clamp meter' };
 Object.entries(BoxWiring.defs).forEach(([type,d]) => { NAMES[type] = d.name; });
 const ROT = [[1, 0], [0, 1], [-1, 0], [0, -1]];
@@ -335,7 +338,7 @@ function render() {
     // Building wiring: draw each conductor as insulation edge + colour + gloss so it reads as real wire.
     const real = S.building ? '<path class="wire wire-ins ' + wireClass(w) + (isNew ? ' draw' : '') + '" pathLength="1" d="' + d + '"/>' : '';
     const gloss = S.building ? '<path class="wire wire-sheen ' + wireClass(w) + (isNew ? ' draw' : '') + '" pathLength="1" d="' + d + '"/>' : '';
-    return '<g data-wire="' + w.id + '">' + real + '<path class="wire ' + wireClass(w) + (isNew ? ' draw' : '') + '" id="w-' + w.id + '" pathLength="1" d="' + d + '"/>' + gloss + '<path class="whit" d="' + d + '"/></g>';
+    return '<g data-wire="' + w.id + '">' + real + '<path class="wire ' + wireClass(w) + (w.charred ? ' charred' : '') + (isNew ? ' draw' : '') + '" id="w-' + w.id + '" pathLength="1" d="' + d + '"/>' + gloss + (w.charred ? '<path class="wire-soot" d="' + d + '"/>' : '') + '<path class="whit" d="' + d + '"/></g>';
   }).join('');
   S.wires.forEach(w => now.add(w.id)); S.seen = now;
   L.flow.innerHTML = S.wires.map(w => { const pts = route(S.parts, w.a, w.b); return pts ? '<path class="flow" id="f-' + w.id + '" d="' + pathD(pts) + '"/>' : ''; }).join('');
@@ -472,7 +475,8 @@ function buildInspector() {
   if (p.type === 'battery' && (p.state || 'ok') === 'blown') h += '<p class="tip">This battery is destroyed. Fix the wiring first.</p><div class="row"><button data-act="bat">Replace battery</button></div>';
   if (p.type === 'battery') h += '<div class="ro"><span>Current out of +</span><b id="r-I">-</b></div><div class="chips">' +
     [1.5, 3, 6, 9, 12].map(v => '<button data-act="volt" data-v="' + v + '" class="' + ((p.v || 9) === v ? 'on' : '') + '">' + v + ' V</button>').join('') + '</div>';
-  if (BoxWiring.isPart(p)) h += '<p class="tip">Drag the body to move it. Drag between the small terminal circles to wire it. Labels identify each terminal. This is a connection trainer, not an AC power calculation.</p>';
+  if (BoxWiring.isPart(p) && BoxWiring.tip && BoxWiring.tip(p)) h += '<p class="tip">' + BoxWiring.tip(p) + '</p>' + (BoxWiring.clickable(p) ? '<div class="row"><button data-act="operate">' + ({ panel: 'Switch breaker', threeway: 'Flip switch', dimmer: 'Step dimmer', housemeter: 'Turn dial' }[p.type]) + '</button></div>' : '');
+  else if (BoxWiring.isPart(p)) h += '<p class="tip">Drag the body to move it. Drag between the small terminal circles to wire it. Labels identify each terminal. This is a connection trainer, not an AC power calculation.</p>';
   if (p.type === 'devicebox') h += '<div class="row"><button data-act="flip">'+(p.closed ? 'Open switch' : 'Close switch')+'</button></div>';
   if (p.type === 'junction') h += '<p class="tip">A junction joins any number of wires at one point.</p>';
   if (p.type === 'dmm') {
@@ -510,13 +514,34 @@ function refresh(why) {
   if (out.blewBat.length) toast('💥 BOOM! Positive and negative were mixed, and the battery blew. Select it and press "Replace battery" after you fix the wiring.');
   else if (out.blewFuse.length) toast('💥 Pop! The meter\'s fuse blew: you put it in amps mode across a source. Amps mode goes IN SERIES. Select the meter and press "Replace fuse".');
   else if (out.blew.length) toast('💥 A bulb burned out! Too much voltage. Select it and press "Replace bulb".');
+  if (out.fx) arcFlash(out.fx);
+  if (out.msg) toast(out.msg, 7000);
   if (cb.onChange) cb.onChange(S.stats, why || 'edit');
 }
-function toast(m) { toastEl.textContent = m; toastEl.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(() => toastEl.classList.remove('show'), 3800); }
+function toast(m, ms) { if (!m) return; toastEl.textContent = m; toastEl.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(() => toastEl.classList.remove('show'), ms || 3800); }
+/* What a dead short looks like: blinding arc, sprayed molten copper, smoke, and the breaker snapping to TRIPPED. */
+function arcFlash(f) {
+  if (!L.fx) return;
+  const sparks = Array.from({ length: 18 }, (_, i) => { const a = (i / 18) * Math.PI * 2 + Math.random() * .3, r = 40 + Math.random() * 70;
+    return '<path class="spark-ray" style="animation-delay:' + (Math.random() * .08).toFixed(2) + 's" d="M0 0 L' + (Math.cos(a) * r).toFixed(1) + ' ' + (Math.sin(a) * r).toFixed(1) + '"/>'; }).join('');
+  const drops = Array.from({ length: 10 }, () => '<circle class="molten" r="' + (1.5 + Math.random() * 2).toFixed(1) + '" style="--dx:' + ((Math.random() - .5) * 120).toFixed(0) + 'px;--dy:' + (40 + Math.random() * 70).toFixed(0) + 'px"/>').join('');
+  const smoke = Array.from({ length: 5 }, (_, i) => '<circle class="smoke" r="' + (12 + i * 4) + '" style="--sx:' + ((Math.random() - .5) * 50).toFixed(0) + 'px;animation-delay:' + (0.15 + i * 0.08).toFixed(2) + 's"/>').join('');
+  const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+  g.innerHTML = '<g transform="translate(' + f.x + ',' + f.y + ')"><circle class="arc-flash" r="30"/><circle class="arc-core" r="12"/>' + sparks + drops + smoke + '</g>' +
+    (f.bx !== undefined ? '<g transform="translate(' + f.bx + ',' + f.by + ')"><circle class="trip-pop" r="18"/></g>' : '');
+  L.fx.appendChild(g); setTimeout(() => g.remove(), 2600);
+  const wrap = svg.parentNode; wrap.classList.remove('shake'); void wrap.offsetWidth; wrap.classList.add('shake'); setTimeout(() => wrap.classList.remove('shake'), 700);
+  try { // short "bang"
+    const A = arcFlash.ctx || (arcFlash.ctx = new (window.AudioContext || window.webkitAudioContext)()), n = A.sampleRate * .35, b = A.createBuffer(1, n, A.sampleRate), d = b.getChannelData(0);
+    for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 3);
+    const src = A.createBufferSource(), gn = A.createGain(); gn.gain.value = .35; src.buffer = b; src.connect(gn); gn.connect(A.destination); src.start();
+  } catch (e) { /* no audio available */ }
+}
 function flipSwitch(p) {
   if (p.locked) { toast('🔒 Locked out. That switch has a padlock and tag on it: do not operate. Remove the lock first (only the person who put it on does that in real life).'); return; }
   pushUndo(); p.closed = !p.closed; refresh('toggle');
 }
+function operate(p) { pushUndo(); const m = BoxWiring.click(p); toast(m); refresh('toggle'); }
 function addWire(a, b) {
   if (a === b || pidOf(a) === pidOf(b) && false) return;
   if (S.wires.some(w => (w.a === a && w.b === b) || (w.a === b && w.b === a))) { toast('Those two terminals are already wired.'); return; }
@@ -608,7 +633,7 @@ function up(e) {
       render();
     }
   } else if (d.kind === 'move') {
-    if (!d.moved) { const p = byId(S.parts, d.id); if (p && (p.type === 'switch' || p.type === 'devicebox')) flipSwitch(p); }
+    if (!d.moved) { const p = byId(S.parts, d.id); if (p && (p.type === 'switch' || p.type === 'devicebox')) flipSwitch(p); else if (p && BoxWiring.clickable && BoxWiring.clickable(p) && !S.readOnly) operate(p); }
   } else if (d.kind === 'pan' && !d.moved) { S.sel = null; S.pending = null; refresh('select'); }
 }
 function applyView() { svg.setAttribute('viewBox', S.view.x + ' ' + S.view.y + ' ' + S.view.w + ' ' + S.view.h); }
@@ -637,8 +662,8 @@ function init(el, opts) {
   svg.innerHTML = '<defs><radialGradient id="glowGrad"><stop offset="0" stop-color="#ffe9a8" stop-opacity=".95"/><stop offset=".35" stop-color="#ffb23e" stop-opacity=".55"/><stop offset="1" stop-color="#ff6a3d" stop-opacity="0"/></radialGradient>' +
     '<pattern id="gridDots" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="rgba(255,255,255,.10)"/></pattern>' + (BoxWiring.svgDefs || '') + (CableLab.svgDefs || '') + '</defs>' +
     '<rect x="-6000" y="-6000" width="12000" height="12000" fill="url(#gridDots)"/>' +
-    '<g id="Lu"></g><g id="Lw"></g><g id="Lf"></g><g id="Lp"></g><g id="Ln"></g><g id="Lt"></g><g id="Lo"></g>';
-  L = { under: svg.querySelector('#Lu'), wires: svg.querySelector('#Lw'), flow: svg.querySelector('#Lf'), parts: svg.querySelector('#Lp'), nums: svg.querySelector('#Ln'), terms: svg.querySelector('#Lt'), over: svg.querySelector('#Lo') };
+    '<g id="Lu"></g><g id="Lw"></g><g id="Lf"></g><g id="Lp"></g><g id="Ln"></g><g id="Lt"></g><g id="Lx"></g><g id="Lo"></g>';
+  L = { under: svg.querySelector('#Lu'), wires: svg.querySelector('#Lw'), flow: svg.querySelector('#Lf'), parts: svg.querySelector('#Lp'), nums: svg.querySelector('#Ln'), terms: svg.querySelector('#Lt'), fx: svg.querySelector('#Lx'), over: svg.querySelector('#Lo') };
   svg.addEventListener('dragstart', e => e.preventDefault()); svg.addEventListener('selectstart', e => e.preventDefault()); svg.addEventListener('pointerdown', down); svg.addEventListener('pointermove', move); svg.addEventListener('pointerup', up); svg.addEventListener('pointercancel', up);
   svg.addEventListener('wheel', e => { e.preventDefault(); zoom(e.deltaY > 0 ? 1.1 : 0.9, e.clientX, e.clientY); }, { passive: false });
   insp.addEventListener('click', e => {
@@ -646,6 +671,7 @@ function init(el, opts) {
     if (act === 'desel') { S.sel = null; refresh('select'); }
     else if (act === 'del') removeSel(); else if (act === 'rot') rotateSel();
     else if (act === 'flip' && p) flipSwitch(p);
+    else if (act === 'operate' && p) operate(p);
     else if (act === 'wcol' && S.sel && S.sel.kind === 'wire') { const w = S.wires.find(x => x.id === S.sel.id); if (w) { pushUndo(); w.c = w.c === 'k' ? 'r' : 'k'; refresh('edit'); } }
     else if (act === 'bat' && p) { pushUndo(); p.state = 'ok'; refresh('toggle'); }
     else if (act === 'bulb' && p) { pushUndo(); p.state = (p.state || 'ok') === 'ok' ? 'off' : 'ok'; refresh('toggle'); }

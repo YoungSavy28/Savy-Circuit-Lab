@@ -21,14 +21,18 @@
 <div class="lab">
   <section id="canvasPane">
     <div class="toolbar" role="toolbar" aria-label="Circuit tools">
-      <div class="grp" data-building-tools hidden><span class="lbl">Boxes &amp; devices</span>
+      <div class="grp" data-building-tools data-boxes-only hidden><span class="lbl">Boxes &amp; devices</span>
         <button data-sim="add:outletbox">Receptacle box</button><button data-sim="add:devicebox">Switch box</button>
         <button data-sim="add:junctionbox">Junction box</button><button data-sim="add:pullbox">Pull box</button>
         <button data-sim="add:wireconnector">Splice connector</button>
       </div>
+      <div class="grp" data-house-tools hidden><span class="lbl">Add</span>
+        <button data-sim="add:devicebox">Switch</button><button data-sim="add:threeway">3-way switch</button><button data-sim="add:fourway">4-way switch</button><button data-sim="add:dimmer">Dimmer</button>
+        <button data-sim="add:houselamp">Light</button><button data-sim="add:outletbox">Receptacle</button><button data-sim="add:gfci">GFCI</button><button data-sim="add:splitrec">Split receptacle</button><button data-sim="add:wireconnector">Wire nut</button><button data-sim="add:housemeter">Multimeter</button>
+      </div>
       <div class="grp" data-building-tools hidden><span class="lbl">Conductor</span>
         <button data-color="h" class="wc h">Hot · black</button><button data-color="sh" class="wc sh">Switched hot · red</button>
-        <button data-color="n" class="wc n">Neutral · white</button><button data-color="g" class="wc g">Ground · bare/green</button>
+        <button data-color="n" class="wc n">Neutral · white</button><button data-color="g" class="wc g">Ground · bare/green</button><button data-color="p" class="wc p" data-house-tools hidden>Meter test lead</button>
       </div>
       <div class="grp" data-battery-tools><span class="lbl">Add</span>
         <button data-sim="add:battery" title="Add a battery">🔋 Battery</button>
@@ -91,6 +95,7 @@
 <script src="course.js"></script>
 <script src="cable-lab.js"></script>
 <script src="boxes-wiring.js"></script>
+<script src="house-wiring.js"></script>
 <script src="sim.js"></script>
 <script src="learn.js"></script>
 </body>

@@ -380,3 +380,77 @@ details.hint summary{cursor:pointer;color:var(--neon)}details.hint p{margin:8px 
 .cl-tip{fill:none;stroke:#6ed5ed;stroke-width:2.5;stroke-dasharray:5 3;animation:clspin 4s linear infinite;transform-box:fill-box;transform-origin:center}
 @keyframes clspin{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){.cl-tip{animation:none}}
+
+/* ---------- Lesson 5: breaker panel, 3-way, dimmer, meter, faults ---------- */
+.panel-can{fill:url(#rl-steel);stroke:#5a636d;stroke-width:1.5}
+.panel-pan{fill:#3b4149;stroke:#262b31;stroke-width:1.5}
+.panel-bus{fill:url(#rl-brassshell);opacity:.8}
+.brk-body{fill:#24272c;stroke:#0f1114;stroke-width:1.2}.brk-body.ours{fill:#2b2f35;stroke:#ffbf59;stroke-width:1.6}
+.brk-body.ours.tripped{stroke:#ff6b4a}
+.brk-handle{fill:#565c64;stroke:#16181b;stroke-width:1}.brk-handle.main{fill:#4a5058}.brk-handle.ours{fill:#e8e9eb;stroke:#2a2d31}
+.brk-state{font:800 9px Inter,system-ui,sans-serif;text-anchor:middle;pointer-events:none;paint-order:stroke;stroke:#0b0f16;stroke-width:3px}
+.brk-state.on{fill:#7ee2a8}.brk-state.off{fill:#d7dde6}.brk-state.tripped{fill:#ff8a6b}
+.trip-flag{fill:#ff6b4a}
+.panel-print{fill:#c6ccd4;font:700 7px Inter,system-ui,sans-serif;text-anchor:middle;pointer-events:none}.panel-print.light{fill:#cfd6de;font-size:6.5px;letter-spacing:.06em}
+.panel-print-bg{fill:#1b1d21}
+.panel-wire{fill:none;stroke:#1b1d21;stroke-width:4;stroke-linecap:round}.panel-wire.bare{stroke:#b8692f;stroke-width:3}
+.panel-bar{fill:url(#rl-silver);stroke:#6c737b;stroke-width:1}.panel-bar.ground{fill:url(#rl-steel)}
+.bar-screw{fill:#8d949c;stroke:#4a5056;stroke-width:.8}
+.mbj{stroke:#2c9b52;stroke-width:3}
+.scorch{fill:#000;opacity:.55;filter:blur(3px);pointer-events:none}
+.screw-common{fill:#3a3d42}
+.sw-pos{fill:#ffd081;font:700 10px Inter,system-ui,sans-serif;text-anchor:middle;pointer-events:none}
+.dim-rocker{fill:#f8f4e9;stroke:#cfc7b4;stroke-width:1}
+.dim-track{fill:#cfc8b6}.dim-slider{fill:url(#rl-ivory);stroke:#8d8676;stroke-width:1;filter:drop-shadow(0 1px 1px rgba(0,0,0,.5))}
+.dim-led{fill:#5b5547}.dim-led.on{fill:#7cff9e;filter:drop-shadow(0 0 3px #7cff9e)}
+.building-lamp.lit{fill:url(#rl-glasslit);stroke:#ffe9b0;filter:drop-shadow(0 0 12px rgba(255,200,90,.9))}
+.bulb-filament.lit{stroke:#fff6d0;filter:drop-shadow(0 0 3px #fff)}
+/* multimeter */
+.dmm-holster{fill:#f2c21b;stroke:#8a6b05;stroke-width:1.5;filter:drop-shadow(0 4px 5px rgba(0,0,0,.5))}
+.dmm-body{fill:#2a2e34;stroke:#14171a;stroke-width:1}
+.dmm-lcd{fill:#a9b79a;stroke:#59654f;stroke-width:1.5}
+.dmm-read{font:700 22px 'Courier New',monospace;fill:#1b2216;text-anchor:end;pointer-events:none}.dmm-read.warn{fill:#b3170b}
+.dmm-unit{font:700 8px Inter,system-ui,sans-serif;fill:#2d3826;pointer-events:none}
+.dmm-dial{fill:url(#rl-silver);stroke:#14171a;stroke-width:2}.dmm-pointer{stroke:#1b1d21;stroke-width:4;stroke-linecap:round}
+.dmm-dialtxt{font:700 7px Inter,system-ui,sans-serif;fill:#e9edf2;text-anchor:middle;pointer-events:none}
+.dmm-jack{fill:#121417;stroke:#555c64;stroke-width:2}.dmm-jack.red{stroke:#e04040}
+/* plug-in receptacle tester */
+.tester-body{fill:#f2c21b;stroke:#7a5d03;stroke-width:1.2;filter:drop-shadow(0 2px 2px rgba(0,0,0,.5))}
+.tester-led{fill:#4c3f12}.tester-led.on{fill:#ffb020;filter:drop-shadow(0 0 4px #ffb020)}.tester-led.red{fill:#ff3b30;filter:drop-shadow(0 0 4px #ff3b30)}
+.tester-txt{font:800 4.6px Inter,system-ui,sans-serif;fill:#2b2205;text-anchor:middle;pointer-events:none}
+/* meter test leads */
+.wire.p{stroke:#d42a2a;stroke-width:4;stroke-dasharray:none}.wire.p.pk{stroke:#1a1c20}
+.wire.wire-ins.p{stroke:#3a0808;stroke-width:6}.wire.wire-ins.p.pk{stroke:#8d949c}
+.wc.p{border-color:#e04040;color:#ff8f8f}
+/* scorched conductor */
+.wire.charred{stroke:#2b1a10!important}
+.wire-soot{fill:none;stroke:#000;stroke-width:12;stroke-dasharray:3 7 1 5;opacity:.55;pointer-events:none;filter:blur(1px)}
+/* arc flash */
+.arc-flash{fill:#fff;animation:arcflash .55s ease-out forwards;filter:drop-shadow(0 0 30px #9fd8ff) drop-shadow(0 0 60px #fff)}
+.arc-core{fill:#bfe6ff;animation:arccore .35s ease-out forwards}
+@keyframes arcflash{0%{transform:scale(.2);opacity:1}25%{transform:scale(4);opacity:1}100%{transform:scale(7);opacity:0}}
+@keyframes arccore{0%{opacity:1}100%{opacity:0;transform:scale(2)}}
+.spark-ray{stroke:#ffe08a;stroke-width:2.4;stroke-linecap:round;stroke-dasharray:14 200;stroke-dashoffset:14;animation:spark .6s ease-out forwards;filter:drop-shadow(0 0 3px #ffb020)}
+@keyframes spark{to{stroke-dashoffset:-120;opacity:0}}
+.molten{fill:#ff9a2e;filter:drop-shadow(0 0 3px #ff6a00);animation:molten 1.1s cubic-bezier(.3,0,.8,1) forwards}
+@keyframes molten{0%{transform:translate(0,0)}100%{transform:translate(var(--dx),var(--dy));opacity:0}}
+.smoke{fill:#585d63;opacity:0;animation:smoke 2.6s ease-out forwards}
+@keyframes smoke{0%{opacity:0;transform:translate(0,0) scale(.4)}20%{opacity:.85}100%{opacity:0;transform:translate(var(--sx),-130px) scale(2.6)}}
+.trip-pop{fill:none;stroke:#ff8a6b;stroke-width:4;animation:trippop .7s ease-out forwards}
+@keyframes trippop{0%{transform:scale(.4);opacity:1}100%{transform:scale(2.4);opacity:0}}
+.canvasWrap.shake{animation:shake .5s linear}
+@keyframes shake{0%,100%{transform:none}15%{transform:translate(-7px,3px)}30%{transform:translate(6px,-4px)}45%{transform:translate(-5px,-2px)}60%{transform:translate(4px,3px)}80%{transform:translate(-2px,1px)}}
+@media (prefers-reduced-motion:reduce){.canvasWrap.shake{animation:none}}
+.scorch-txt{fill:#ff9b80;font:700 9px Inter,system-ui,sans-serif;text-anchor:middle;pointer-events:none}
+/* Lesson 5 additions: empty slot, GFCI, split receptacle, water heater */
+.slot-empty{fill:#15171a;stroke:#ffbf59;stroke-width:1.6;stroke-dasharray:4 3}.bus-stab{fill:url(#rl-brassshell)}
+.slot-hint{fill:#ffd081;font:700 6.5px Inter,system-ui,sans-serif;text-anchor:middle;pointer-events:none}
+.gfci-btn{stroke:#8d8676;stroke-width:.8}.gfci-btn.test{fill:#1d1f22}.gfci-btn.reset{fill:#c9312b}
+.gfci-btn-txt{fill:#fff;font:800 4px Inter,system-ui,sans-serif;text-anchor:middle;pointer-events:none}
+.gfci-led{fill:#5b5547}.gfci-led.on{fill:#57ff8a;filter:drop-shadow(0 0 3px #57ff8a)}.gfci-led.tripped{fill:#ff4d3d;filter:drop-shadow(0 0 3px #ff4d3d)}
+.wh-tank{fill:url(#rl-porcelain);stroke:#9aa1a9;stroke-width:1.5}.wh-shine{fill:#fff;opacity:.5}
+.wh-jbox{fill:url(#rl-steel);stroke:#5a636d;stroke-width:1.2}
+.wh-plate{fill:#e9ecef;stroke:#9aa1a9}.wh-plate-txt{fill:#2b3138;font:700 6.5px Inter,system-ui,sans-serif;text-anchor:middle;pointer-events:none}
+.wh-cover{fill:#d9dde1;stroke:#8d949c}
+.wh-element{fill:none;stroke:#6a6f76;stroke-width:3;stroke-linecap:round}.wh-element.low{stroke:#c0602a}.wh-element.on{stroke:#ff5a1f;filter:drop-shadow(0 0 5px #ff7a2f)}
+.wh-status{fill:#56606b;font:800 10px Inter,system-ui,sans-serif;text-anchor:middle;pointer-events:none}.wh-status.on{fill:#d9480f}.wh-status.low{fill:#b26b00}

@@ -1,7 +1,7 @@
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
 const ctx={window:{},document:{write(){}}};vm.createContext(ctx);
 const run=p=>vm.runInContext(fs.readFileSync(__dirname+'/../'+p,'utf8'),ctx,{filename:p});
-run('cable-lab.js');ctx.CableLab=ctx.window.CableLab;run('boxes-wiring.js');ctx.BoxWiring=ctx.window.BoxWiring;run('sim.js');ctx.Sim=ctx.window.Sim;
+run('cable-lab.js');ctx.CableLab=ctx.window.CableLab;run('boxes-wiring.js');ctx.BoxWiring=ctx.window.BoxWiring;run('house-wiring.js');run('sim.js');ctx.Sim=ctx.window.Sim;
 run('course.js');ctx.COURSE=ctx.window.COURSE;for(const f of ctx.COURSE.files)run('content/'+f+'.js');
 const L=ctx.CableLab,lesson=ctx.COURSE.lessons[3],copy=x=>JSON.parse(JSON.stringify(x));let count=0;
 assert.equal(lesson.parts.length,20);assert.equal(lesson.parts.filter(p=>p.workbench==='cables').length,18);

@@ -95,3 +95,27 @@ These are procedure models, not code approval or physical force/torque models.
 
 Run the added checks with `node tests/cable-lab.cjs`. Earlier-lesson checks remain
 in `node tests/boxes-wiring.cjs`. No packages or network access are required.
+
+## Wiring circuits from the panel (Lesson 5)
+Seventeen parts: two readings, fourteen live-circuit activities and a wrap-up. Every
+activity starts at the breaker panel: breaker → device → load → neutral bar, with the
+equipment ground back to the ground bar. Activities: measure the panel with a multimeter,
+install a breaker, panel to receptacle (with a plug-in tester), test the receptacle,
+GFCI with a protected downstream receptacle (TEST/RESET), fix a GFCI fed on LOAD,
+half-switched receptacle, single-pole switch, troubleshoot an open neutral, two 3-way
+switches, a 4-way switch, a dimmer, a 240 V water heater on a double-pole breaker, and
+find a short before energizing.
+
+`house-wiring.js` adds the parts (`panel`, `panel240`, `threeway`, `fourway`, `dimmer`,
+`houselamp`, `housemeter`, `gfci`, `splitrec`, `waterheater`) and an energized-circuit model on top of `boxes-wiring.js`. The breaker
+feeds the hot (a double-pole breaker feeds L1 and L2, 240 V apart); neutral and ground
+bars are bonded at the panel; a GFCI only latches with power on LINE and trips on a
+downstream ground fault; switches, 3-ways and
+dimmers open and close contacts. Hot touching neutral or ground is a dead short: arc
+flash, scorched conductor and a tripped breaker (reset: tripped → OFF → ON). The model
+also flags switched neutrals, reversed polarity, missing grounds, white wires used as hot
+and two wires under one screw. The multimeter reads V~ (120/0 V) and Ω (short, lamp or OL,
+de-energized only). Click the panel, switches, dimmer and meter to operate them; draw
+**Meter test lead** wires from the meter's VΩ/COM jacks to probe.
+
+Run `node tests/house-wiring.cjs`.

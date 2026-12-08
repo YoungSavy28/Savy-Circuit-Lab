@@ -24,7 +24,7 @@ const allParts = () => C.allParts();
 
 function done(p) {
   const g = pg(p.id);
-  if (p.workbench === 'building' || p.workbench === 'cables') return p.tasks.every(t => g.tasks[t.id]) && (p.quiz || []).every((_,i) => g.quiz['q'+i] !== undefined);
+  if (p.workbench === 'building' || p.workbench === 'cables' || p.workbench === 'house') return p.tasks.every(t => g.tasks[t.id]) && (p.quiz || []).every((_,i) => g.quiz['q'+i] !== undefined);
   if (p.tasks && p.tasks.length) return p.tasks.every(t => g.tasks[t.id]);
   if (p.quiz && p.quiz.length) return p.quiz.every((_, i) => g.quiz['q' + i] !== undefined);
   return !!g.read;
@@ -96,11 +96,13 @@ function renderPart() {
 
 /* ---------- test-equipment buttons: shown only where a part asks for them ---------- */
 function setTools(p) {
-  const building = p.workbench === 'building';
+  const house = p.workbench === 'house';
+  const building = p.workbench === 'building' || house;
   const cables=p.workbench==='cables';
   Sim.setWorkbench(cables?'cables':building);
   document.querySelectorAll('[data-battery-tools]').forEach(el => { el.hidden=building||cables; });
-  document.querySelectorAll('[data-building-tools]').forEach(el => { el.hidden=!building; });
+  document.querySelectorAll('[data-building-tools]').forEach(el => { el.hidden=!building || (house && el.hasAttribute('data-boxes-only')); });
+  document.querySelectorAll('[data-house-tools]').forEach(el => { el.hidden=!house; });
   const want = p.sandbox ? ['dmm', 'clamp', 'prover', 'megger', 'cable'] : (p.tools || []);
   document.querySelectorAll('[data-tool]').forEach(b => { b.hidden = want.indexOf(b.dataset.tool) < 0; });
   const tt = $('#testTools'); if (tt) tt.hidden = !want.length;
@@ -169,7 +171,7 @@ function exitDemo(quiet) {
   Sim.setReadOnly(false); Sim.setHighlight([]); $('#demoBar').classList.remove('show'); $('#canvasPane').classList.remove('demoing');
   const saved = store.get(wsKey(cur.id), null);
   Sim.setState(saved || cur.start || { parts: [], wires: [] }, { reason: 'load' }); if (!saved) Sim.fit();
-  if (!quiet) Sim.toast(cur.workbench === 'cables' ? 'Your turn: use the tools and buttons on the bench.' : cur.workbench === 'building' ? 'Your turn: pick a conductor and wire the terminals.' : 'Your turn: build it yourself. Use the toolbar to add parts.');
+  if (!quiet) Sim.toast(cur.workbench === 'cables' ? 'Your turn: use the tools and buttons on the bench.' : cur.workbench === 'building' || cur.workbench === 'house' ? 'Your turn: pick a conductor and wire the terminals.' : 'Your turn: build it yourself. Use the toolbar to add parts.');
 }
 $('#demoPrev').onclick = () => { if (demo) { demo.playing = false; stepTo(demo.i - 1); } };
 $('#demoNext').onclick = () => { if (!demo) return; const last = demo.i === demo.part.demo.length - 1; demo.playing = false; stepTo(last ? 0 : demo.i + 1); };

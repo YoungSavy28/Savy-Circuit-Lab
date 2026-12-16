@@ -2,9 +2,9 @@
    switches really control the light, and the meter reads what a real meter would. */
 const fs = require('node:fs'), vm = require('node:vm'), assert = require('node:assert/strict');
 const dir = __dirname + '/../';
-const ctx = { window: {}, document: { write() {} } }; vm.createContext(ctx);
+const ctx = { window: {}, document: { write() {} }, localStorage: { getItem() { return null; } } }; vm.createContext(ctx);
 const run = p => vm.runInContext(fs.readFileSync(dir + p, 'utf8'), ctx, { filename: p });
-run('cable-lab.js'); ctx.CableLab = ctx.window.CableLab; run('boxes-wiring.js'); ctx.BoxWiring = ctx.window.BoxWiring; run('house-wiring.js');
+run('cable-lab.js'); ctx.CableLab = ctx.window.CableLab; run('boxes-wiring.js'); ctx.BoxWiring = ctx.window.BoxWiring; run('house-wiring.js'); ctx.HouseWiring = ctx.window.HouseWiring; run('house-six.js');
 run('sim.js'); ctx.Sim = ctx.window.Sim; run('course.js'); ctx.COURSE = ctx.window.COURSE;
 for (const f of ctx.COURSE.files) run('content/' + f + '.js');
 const BW = ctx.BoxWiring, copy = s => JSON.parse(JSON.stringify(s));

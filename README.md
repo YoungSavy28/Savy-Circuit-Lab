@@ -119,3 +119,24 @@ de-energized only). Click the panel, switches, dimmer and meter to operate them;
 **Meter test lead** wires from the meter's VΩ/COM jacks to probe.
 
 Run `node tests/house-wiring.cjs`.
+
+## Wire a house, NYC (Lesson 6)
+A two-story New York City one-family house with a basement and attached garage, wired room by
+room. It follows the 2025 NYC Electrical Code (the 2020 NEC with NYC amendments, in effect
+December 21, 2025): NM cable only in dwellings up to 3 floors, an A/C receptacle on its own
+circuit in living rooms, bedrooms and dining rooms, 5% voltage drop, DOB permit and inspections.
+Fifteen parts: two readings (with a floor plan that lights up finished rooms, and the panel
+schedule), twelve activities and a wrap-up. Activities: service entrance and grounding,
+AFCI bedroom, NYC A/C circuit (undersized-breaker fire hazard), living room 3-ways, kitchen
+countertop overload, 50 A range, bathroom GFCI/light/fan, interconnected smoke/CO alarms,
+240 V dryer with 2-pole GFCI, garage subpanel, doorbell, and a final inspection.
+
+`house-six.js` adds the hardware (`meterbase`, `servicepanel`, `groundrod`, `waterpipe`,
+`panelafci`, `subpanel`, `range`, `dryer`, `fan`, `smokealarm`, `xfmr`, `bellbtn`, `chime`) and
+appliances that plug into receptacles. The engine in `house-wiring.js` adds wire sizes (chosen in
+the toolbar, drawn thicker), load current, overloads that trip after a delay, wires that smoke
+above their rating, loose connections that arc, AFCI and dual-function breakers, subpanel bonding,
+service bonding and grounding electrodes, smoke alarm interconnect and the 16 V doorbell loop.
+Click a breaker (outlined in gold) to switch it; click elsewhere on a panel to select it.
+
+Run `node tests/wire-a-house.cjs`.

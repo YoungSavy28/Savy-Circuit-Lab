@@ -30,9 +30,12 @@
         <button data-sim="add:devicebox">Switch</button><button data-sim="add:threeway">3-way switch</button><button data-sim="add:fourway">4-way switch</button><button data-sim="add:dimmer">Dimmer</button>
         <button data-sim="add:houselamp">Light</button><button data-sim="add:outletbox">Receptacle</button><button data-sim="add:gfci">GFCI</button><button data-sim="add:splitrec">Split receptacle</button><button data-sim="add:wireconnector">Wire nut</button><button data-sim="add:housemeter">Multimeter</button>
       </div>
+      <div class="grp" data-gauge-tools hidden><span class="lbl">Wire size</span>
+        <button data-gauge="14" class="ga">14 AWG · 15 A</button><button data-gauge="12" class="ga">12 AWG · 20 A</button><button data-gauge="10" class="ga">10 AWG · 30 A</button><button data-gauge="6" class="ga">6 AWG · 55 A</button>
+      </div>
       <div class="grp" data-building-tools hidden><span class="lbl">Conductor</span>
         <button data-color="h" class="wc h">Hot · black</button><button data-color="sh" class="wc sh">Switched hot · red</button>
-        <button data-color="n" class="wc n">Neutral · white</button><button data-color="g" class="wc g">Ground · bare/green</button><button data-color="p" class="wc p" data-house-tools hidden>Meter test lead</button>
+        <button data-color="n" class="wc n">Neutral · white</button><button data-color="g" class="wc g">Ground · bare/green</button><button data-color="p" class="wc p" data-house-tools hidden>Meter test lead</button><button data-color="lv" class="wc lv" data-house6-tools hidden>Bell wire · 18 AWG</button>
       </div>
       <div class="grp" data-battery-tools><span class="lbl">Add</span>
         <button data-sim="add:battery" title="Add a battery">🔋 Battery</button>
@@ -96,6 +99,7 @@
 <script src="cable-lab.js"></script>
 <script src="boxes-wiring.js"></script>
 <script src="house-wiring.js"></script>
+<script src="house-six.js"></script>
 <script src="sim.js"></script>
 <script src="learn.js"></script>
 </body>

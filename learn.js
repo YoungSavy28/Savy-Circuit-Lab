@@ -103,6 +103,9 @@ function setTools(p) {
   document.querySelectorAll('[data-battery-tools]').forEach(el => { el.hidden=building||cables; });
   document.querySelectorAll('[data-building-tools]').forEach(el => { el.hidden=!building || (house && el.hasAttribute('data-boxes-only')); });
   document.querySelectorAll('[data-house-tools]').forEach(el => { el.hidden=!house; });
+  document.querySelectorAll('[data-gauge-tools]').forEach(el => { el.hidden=!(house && p.gauges); });
+  document.querySelectorAll('[data-house6-tools]').forEach(el => { el.hidden=!(house && p.house6); });
+  Sim.setGauge(house && p.gauges ? (p.gauge || 14) : null);
   const want = p.sandbox ? ['dmm', 'clamp', 'prover', 'megger', 'cable'] : (p.tools || []);
   document.querySelectorAll('[data-tool]').forEach(b => { b.hidden = want.indexOf(b.dataset.tool) < 0; });
   const tt = $('#testTools'); if (tt) tt.hidden = !want.length;

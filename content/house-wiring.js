@@ -21,7 +21,7 @@
     };
     if (kind === 'heater') add('panel240', 170, 330, ['load', 'nbar', 'gbar', 'l2'], 'Main panel · double-pole 30 A breaker', { breaker: 'off' });
     else if (kind === 'install') add('panel', 170, 330, ['load', 'nbar', 'gbar'], 'Main panel · empty slot', { breaker: 'off', installed: false });
-    else add('panel', 170, 330, ['load', 'nbar', 'gbar'], 'Main panel · click to switch breaker', { breaker: 'off' });
+    else add('panel', 170, 330, ['load', 'nbar', 'gbar'], 'Main panel · click the breaker', { breaker: 'off' });
     if (kind === 'meter') add('housemeter', 520, 330, ['vlead', 'com'], 'Multimeter · click to turn dial', { mode: 'V' });
     if (kind === 'heater') {
       add('waterheater', 540, 340, ['wh-l1', 'wh-l2', 'wh-g'], 'Water heater · 240 V');
@@ -95,7 +95,7 @@
   const reading = (s, A, B, test) => (H(s).meters || []).some(m => probe(m, A, B) && test(m));
   const volts = v => m => m.mode === 'V' && m.v !== null && Math.abs(m.v - v) < 5;
   const P = { load: ['panel', 0], nbar: ['panel', 1], gbar: ['panel', 2] };
-  const help = 'Pick a conductor in the toolbar (black = hot, red = switched hot/traveler, white = neutral, bare = ground), then drag from one terminal circle to another. Click the panel to switch the breaker. Select <b>Meter test lead</b> and drag from a meter jack (VΩ or COM) to the terminal you want to probe; click the meter to turn its dial. Click a wire, then Delete, to remove it.';
+  const help = 'Pick a conductor in the toolbar (black = hot, red = switched hot/traveler, white = neutral, bare = ground), then drag from one terminal circle to another. Click the breaker (outlined in gold) to switch it. Select <b>Meter test lead</b> and drag from a meter jack (VΩ or COM) to the terminal you want to probe; click the meter to turn its dial. Click a wire, then Delete, to remove it.';
 
   function activity(id, title, goal, kind, start, answer, learn, tasks, quiz, extra) {
     const half = clone(answer); half.wires = half.wires.slice(0, Math.ceil(half.wires.length / 2)); half.parts[0].breaker = 'off';
@@ -143,7 +143,7 @@
   const panelTest = activity('panel-test', 'Measure the panel with your multimeter', 'Read hot-to-neutral, hot-to-ground and neutral-to-ground, then prove the breaker is off.', 'meter', meterStart, meterAns, [
     'The breaker is ON. Select <b>Meter test lead</b>. Drag from the meter\'s <b>VΩ</b> jack to the <b>15 A BREAKER</b> screw, then from <b>COM</b> to the <b>NEUTRAL BAR</b>. Read about 120 V.',
     'Move the black lead to the <b>GROUND BAR</b>: about 120 V again. Then probe neutral bar to ground bar: about 0 V, because they are bonded here.',
-    'To move a lead, click it, press Delete and draw it again. Finally click the panel to switch the breaker <b>OFF</b> and measure breaker-to-neutral: 0 V proves it is dead.'
+    'To move a lead, click it, press Delete and draw it again. Finally click the breaker to switch it <b>OFF</b> and measure breaker-to-neutral: 0 V proves it is dead.'
   ], [
     once('hn', 'Measure about 120 V from the breaker screw to the neutral bar.', (s, m) => { const ok = reading(s, P.load, P.nbar, volts(120)); if (ok) m.live = true; return ok; }),
     once('hg', 'Measure about 120 V from the breaker screw to the ground bar.', s => reading(s, P.load, P.gbar, volts(120))),
